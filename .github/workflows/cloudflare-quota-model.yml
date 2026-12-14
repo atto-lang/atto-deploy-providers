@@ -12,6 +12,7 @@ on:
       - 'test/quota-auth.test.mjs'
       - 'test/quota-crash.test.mjs'
       - 'verification/quota-crash-model.mjs'
+      - 'verification/quota-anchor-model.mjs'
       - '.github/workflows/cloudflare-quota-model.yml'
   push:
     branches: [main]
@@ -26,6 +27,7 @@ on:
       - 'test/quota-auth.test.mjs'
       - 'test/quota-crash.test.mjs'
       - 'verification/quota-crash-model.mjs'
+      - 'verification/quota-anchor-model.mjs'
       - '.github/workflows/cloudflare-quota-model.yml'
   workflow_dispatch:
 permissions:
@@ -60,4 +62,5 @@ jobs:
           node test/quota-auth.test.mjs
           node test/quota-crash.test.mjs
           node verification/quota-crash-model.mjs
+          node verification/quota-anchor-model.mjs
           test -z "$(git status --porcelain --untracked-files=all)"
