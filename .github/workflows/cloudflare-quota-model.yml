@@ -7,6 +7,7 @@ on:
       - 'verification/verify-quota-induction.mjs'
       - 'src/quota-ledger.mjs'
       - 'test/quota-ledger.test.mjs'
+      - 'test/quota-ledger-model.test.mjs'
       - '.github/workflows/cloudflare-quota-model.yml'
   push:
     branches: [main]
@@ -16,6 +17,7 @@ on:
       - 'verification/verify-quota-induction.mjs'
       - 'src/quota-ledger.mjs'
       - 'test/quota-ledger.test.mjs'
+      - 'test/quota-ledger-model.test.mjs'
       - '.github/workflows/cloudflare-quota-model.yml'
   workflow_dispatch:
 permissions:
@@ -46,4 +48,5 @@ jobs:
           z3 --version
           node verification/verify-quota-induction.mjs
           node test/quota-ledger.test.mjs
+          node test/quota-ledger-model.test.mjs
           test -z "$(git status --porcelain --untracked-files=all)"
