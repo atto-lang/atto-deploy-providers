@@ -1,0 +1,72 @@
+name: Edge quota admission reference (HOST_ONLY)
+on:
+  pull_request:
+    paths:
+      - 'verification/cloudflare-quota-model.mjs'
+      - 'verification/quota-induction.smt2'
+      - 'verification/verify-quota-induction.mjs'
+      - 'src/quota-ledger.mjs'
+      - 'test/quota-ledger.test.mjs'
+      - 'test/quota-ledger-model.test.mjs'
+      - 'src/quota-auth.mjs'
+      - 'test/quota-auth.test.mjs'
+      - 'test/quota-crash.test.mjs'
+      - 'verification/quota-crash-model.mjs'
+      - 'verification/quota-anchor-model.mjs'
+      - 'verification/quota-anchor-induction.smt2'
+      - 'verification/verify-quota-anchor-induction.mjs'
+      - '.github/workflows/cloudflare-quota-model.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'verification/cloudflare-quota-model.mjs'
+      - 'verification/quota-induction.smt2'
+      - 'verification/verify-quota-induction.mjs'
+      - 'src/quota-ledger.mjs'
+      - 'test/quota-ledger.test.mjs'
+      - 'test/quota-ledger-model.test.mjs'
+      - 'src/quota-auth.mjs'
+      - 'test/quota-auth.test.mjs'
+      - 'test/quota-crash.test.mjs'
+      - 'verification/quota-crash-model.mjs'
+      - 'verification/quota-anchor-model.mjs'
+      - 'verification/quota-anchor-induction.smt2'
+      - 'verification/verify-quota-anchor-induction.mjs'
+      - '.github/workflows/cloudflare-quota-model.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Check exact head and execute finite differential model
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git log -1 --format='SOURCE_HEAD_TREE %H %T'
+          node verification/cloudflare-quota-model.mjs
+          test "$(git hash-object verification/quota-induction.smt2)" = 9377d254c74eafbcb0d79b646940719fd48f5569
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends z3
+          z3 --version
+          node verification/verify-quota-induction.mjs
+          node test/quota-ledger.test.mjs
+          node test/quota-ledger-model.test.mjs
+          node test/quota-auth.test.mjs
+          node test/quota-crash.test.mjs
+          node verification/quota-crash-model.mjs
+          node verification/quota-anchor-model.mjs
+          test "$(git hash-object verification/quota-anchor-induction.smt2)" = e2e792d35876283a15eadf66088bc29710dad93a
+          node verification/verify-quota-anchor-induction.mjs
+          test -z "$(git status --porcelain --untracked-files=all)"
